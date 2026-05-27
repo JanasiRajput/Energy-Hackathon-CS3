@@ -1,0 +1,327 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+@import "leaflet/dist/leaflet.css";
+@import "tailwindcss";
+
+/* ─── Design Tokens ─── */
+@theme {
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Fresh Green palette (safe / low impact) */
+  --color-fresh-50: #f0fdf4;
+  --color-fresh-100: #dcfce7;
+  --color-fresh-200: #bbf7d0;
+  --color-fresh-300: #86efac;
+  --color-fresh-400: #4ade80;
+  --color-fresh-500: #22c55e;
+  --color-fresh-600: #16a34a;
+  --color-fresh-700: #15803d;
+  --color-fresh-800: #166534;
+  --color-fresh-900: #14532d;
+
+  /* Warm Orange palette (alerts / impact) */
+  --color-warm-50: #fff7ed;
+  --color-warm-100: #ffedd5;
+  --color-warm-200: #fed7aa;
+  --color-warm-300: #fdba74;
+  --color-warm-400: #fb923c;
+  --color-warm-500: #f97316;
+  --color-warm-600: #ea580c;
+  --color-warm-700: #c2410c;
+  --color-warm-800: #9a3412;
+  --color-warm-900: #7c2d12;
+
+  /* Soft Neutrals */
+  --color-soft-50: #fafaf9;
+  --color-soft-100: #f5f5f4;
+  --color-soft-200: #e7e5e4;
+  --color-soft-300: #d6d3d1;
+  --color-soft-400: #a8a29e;
+  --color-soft-500: #78716c;
+  --color-soft-600: #57534e;
+  --color-soft-700: #44403c;
+  --color-soft-800: #292524;
+  --color-soft-900: #1c1917;
+}
+
+/* ─── Base Reset ─── */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--color-soft-50);
+  color: var(--color-soft-800);
+  overflow: hidden;
+}
+
+* {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-soft-300);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-soft-400);
+}
+
+/* ─── Glassmorphism Cards ─── */
+.glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.06),
+    0 1px 4px rgba(0, 0, 0, 0.04);
+  border-radius: 20px;
+}
+
+.glass-card-sm {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.05),
+    0 1px 3px rgba(0, 0, 0, 0.03);
+  border-radius: 16px;
+}
+
+/* ─── Leaflet Overrides ─── */
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background-color: #f0f0ee !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(12px) !important;
+  color: var(--color-soft-800) !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.5 !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+.leaflet-bar a {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: var(--color-soft-700) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s ease;
+}
+
+.leaflet-bar a:hover {
+  background-color: var(--color-fresh-50) !important;
+  color: var(--color-fresh-700) !important;
+}
+
+/* ─── Pulsing Construction Marker ─── */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.pulse-marker-active {
+  position: relative;
+}
+
+.pulse-marker-active::after {
+  content: '';
+  box-sizing: border-box;
+  display: block;
+  width: 300%;
+  height: 300%;
+  margin-left: -100%;
+  margin-top: -100%;
+  border-radius: 50%;
+  background-color: var(--color-warm-400);
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* ─── Custom Range Slider ─── */
+input[type="range"].phase-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(
+    to right,
+    var(--color-fresh-400) 0%,
+    var(--color-fresh-300) 15%,
+    var(--color-warm-300) 35%,
+    var(--color-warm-500) 50%,
+    var(--color-warm-300) 65%,
+    var(--color-fresh-300) 85%,
+    var(--color-fresh-400) 100%
+  );
+}
+
+input[type="range"].phase-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid var(--color-warm-500);
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+  cursor: grab;
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.15s;
+}
+
+input[type="range"].phase-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 3px 12px rgba(249, 115, 22, 0.4);
+}
+
+input[type="range"].phase-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.05);
+}
+
+input[type="range"].phase-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid var(--color-warm-500);
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+  cursor: grab;
+}
+
+/* ─── Detour Dash Animation ─── */
+@keyframes detour-dash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+.detour-animated-line {
+  stroke-dasharray: 10, 8;
+  animation: detour-dash 1.2s linear infinite !important;
+}
+
+/* ─── Smooth Phase Transitions ─── */
+.phase-transition {
+  transition: background-color 0.6s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, opacity 0.4s ease;
+}
+
+/* ─── Fade-in for panels ─── */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeSlideIn 0.35s ease-out forwards;
+}
+
+.animate-fade-left {
+  animation: fadeSlideInLeft 0.35s ease-out forwards;
+}
+
+.animate-fade-right {
+  animation: fadeSlideInRight 0.35s ease-out forwards;
+}
+
+/* ─── Mini progress bars ─── */
+.impact-bar {
+  height: 6px;
+  border-radius: 99px;
+  transition: width 0.5s ease, background-color 0.5s ease;
+}
+
+/* ─── Toggle icon button (panel open/close) ─── */
+.panel-toggle-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--color-soft-600);
+}
+
+.panel-toggle-btn:hover {
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  color: var(--color-soft-800);
+}
